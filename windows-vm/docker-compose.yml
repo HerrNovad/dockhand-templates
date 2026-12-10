@@ -1,0 +1,39 @@
+services:
+  clone:
+    image: alpine:3.20
+    command: ["sh", "-c", "if [ -f /dst/data.img ]; then echo schijf bestaat al; else cp -a --sparse=always /golden/. /dst/ && rm -f /dst/windows.mac && echo gekloond; fi"]
+    volumes:
+      - /share/Container/Configurations/windows-vm-golden/${GOLDEN:-2026-12-10-ltsc-tools}:/golden:ro
+      - /share/Container/Configurations/${VM_NAME}/storage:/dst
+    restart: "no"
+  windows:
+    image: dockurr/windows
+    container_name: ${VM_NAME}
+    depends_on:
+      clone: { condition: service_completed_successfully }
+    environment:
+      VERSION: "11l"
+      RAM_SIZE: ${RAM:-8G}
+      CPU_CORES: ${CORES:-6}
+      DISK_SIZE: "80G"
+      TZ: Europe/Amsterdam
+    devices: [/dev/kvm, /dev/net/tun]
+    cap_add: [NET_ADMIN]
+    ports:
+      - "${WEB_PORT}:8006"
+      - "${SSH_PORT}:22"
+      - "${RDP_PORT}:3389/tcp"
+      - "${RDP_PORT}:3389/udp"
+      - "${VNC_PORT}:5901"
+    volumes:
+      - /share/Container/Configurations/${VM_NAME}/storage:/storage
+      - /share/Container/Configurations/toolbox:/data/toolbox
+      - { type: bind, source: /mnt/workspace, target: /data/workspace, bind: { propagation: rslave } }
+      - { type: bind, source: /mnt/games, target: /data/games, read_only: true, bind: { propagation: rslave } }
+      - { type: bind, source: /share/CACHEDEV1_DATA/Download, target: /data/download, read_only: true }
+    networks: [proxy]
+    restart: unless-stopped
+    stop_grace_period: 2m
+networks:
+  proxy:
+    external: true

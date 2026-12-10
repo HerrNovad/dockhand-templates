@@ -1,0 +1,27 @@
+{
+  "version": "2",
+  "templates": [
+    {
+      "type": 3,
+      "title": "Windows debug-VM (golden image)",
+      "description": "Windows 11 LTSC debug-VM (dockurr/windows) gekloond uit het golden image op SER10: tools, SSH-sleutels en shares staan er al op. Alleen voor SER10 Max. Poorten eerst vrij meten.",
+      "categories": ["Debug", "Windows"],
+      "platform": "linux",
+      "logo": "https://cdn.jsdelivr.net/gh/selfhst/icons/png/windows-11.png",
+      "repository": {
+        "url": "https://github.com/HerrNovad/dockhand-templates",
+        "stackfile": "windows-vm/docker-compose.yml"
+      },
+      "env": [
+        {"name": "VM_NAME", "label": "Naam VM (container + map)", "default": "winvm2"},
+        {"name": "WEB_PORT", "label": "Web-viewer poort", "default": "8007"},
+        {"name": "SSH_PORT", "label": "SSH poort", "default": "2223"},
+        {"name": "RDP_PORT", "label": "RDP poort", "default": "3391"},
+        {"name": "VNC_PORT", "label": "VNC poort", "default": "5902"},
+        {"name": "GOLDEN", "label": "Golden image map", "default": "2026-12-10-ltsc-tools"},
+        {"name": "RAM", "label": "Geheugen", "default": "8G"},
+        {"name": "CORES", "label": "CPU-cores", "default": "6"}
+      ]
+    }
+  ]
+}
